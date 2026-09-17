@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Davi Casteliano — Portfólio</title>
+
+<!-- Única exceção às libs externas: fontes do Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ==========================================================
+     VARIÁVEIS DE COR — EXATAMENTE a paleta "Papel e Caneta"
+     escolhida na Parte 3. Tudo no site puxa daqui, então pra
+     trocar uma cor no futuro basta mexer nesse bloco.
+     ========================================================== */
+  :root {
+    --bg: #FFFFFF;
+    --text: #111111;
+    --primaria: #1D3FBB;
+    --secundaria: #E8E8E8;
+    --destaque: #E63946;
+
+    --fonte-titulo: 'Fraunces', serif;
+    --fonte-texto: 'Nunito', sans-serif;
+
+    --duracao: 0.6s; /* duração padrão das animações (dentro de 0.3s–0.8s) */
+  }
+
+  /* Reduz movimento pra quem pediu isso no sistema operacional */
+  @media (prefers-reduced-motion: reduce) {
+    :root { --duracao: 0.01s; }
+    * { scroll-behavior: auto !important; }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--fonte-texto);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ==========================================================
+     TEXTURA GRANULADA DE FUNDO
+     Um ruído bem leve por cima de tudo, feito com um SVG de
+     turbulência em data-URI (sem carregar nenhuma imagem externa).
+     opacity baixa pra não atrapalhar a leitura (contraste continua
+     alto, é só uma "grão" sutil, tipo papel).
+     ========================================================== */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  main, header, footer, nav { position: relative; z-index: 1; }
+
+  h1, h2, h3 { font-family: var(--fonte-titulo); margin: 0 0 0.4em; }
+
+  a { color: var(--primaria); }
+
+  img { max-width: 100%; display: block; }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ==========================================================
+     BARRA DE PROGRESSO DE LEITURA (detalhe extra / microinteração)
+     Fica fixa no topo e cresce conforme o visitante rola a página.
+     O tamanho é atualizado via JS lá embaixo.
+     ========================================================== */
+  #barra-progresso {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    width: 0%;
+    background: var(--destaque);
+    z-index: 999;
+    transition: width 0.1s linear;
+  }
+
+  /* ==========================================================
+     MENU LATERAL DE BOLINHAS
+     Uma bolinha por seção; a bolinha da seção visível fica maior
+     e ganha a cor de destaque. O texto ao lado só aparece no hover
+     (tooltip simples em CSS puro).
+     ========================================================== */
+  #nav-bolinhas {
+    position: fixed;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #nav-bolinhas a {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--secundaria);
+    border: 2px solid var(--text);
+    transition: transform var(--duracao) ease, background var(--duracao) ease;
+  }
+
+  #nav-bolinhas a.ativo {
+    background: var(--destaque);
+    border-color: var(--destaque);
+    transform: scale(1.5);
+  }
+
+  #nav-bolinhas a span {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--fonte-texto);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  #nav-bolinhas a:hover span { opacity: 1; }
+
+  @media (max-width: 640px) {
+    #nav-bolinhas { display: none; } /* em telas pequenas o menu lateral atrapalha mais do que ajuda */
+  }
+
+  /* ==========================================================
+     HERO — "CARTÃO DE VISITA"
+     Tudo (foto, nome, frase, disco de vinil) fica dentro de um
+     cartão único, centralizado na tela, como se fosse um cartão
+     de visita gigante.
+     ========================================================== */
+  #topo {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px 100px;
+  }
+
+  .cartao-visita {
+    position: relative;
+    width: 100%;
+    max-width: 720px;
+    background: var(--bg);
+    border: 2px solid var(--text);
+    border-radius: 18px;
+    padding: 56px 48px;
+    box-shadow: 10px 10px 0 var(--primaria);
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .cartao-visita {
+      grid-template-columns: 1fr;
+      padding: 40px 24px;
+      text-align: center;
+      justify-items: center;
+    }
+  }
+
+  /* Área da foto + disco de vinil girando atrás dela */
+  .area-foto {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Disco de vinil: anéis concêntricos feitos com gradiente cônico + radial,
+     girando devagar atrás da foto. É o elemento interativo principal do
+     topo e conecta com o card "Capa do Meu Álbum" lá embaixo. */
+  .disco-vinil {
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, var(--destaque) 0 6%, var(--text) 6.5% 8%, transparent 8.5%),
+      repeating-radial-gradient(circle at center, var(--text) 0 2px, #2a2a2a 2px 4px);
+    animation: girar 6s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes girar {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  /* Foto em formato polaroid, levemente inclinada por cima do disco */
+  .polaroid {
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
+    border: 10px solid var(--bg);
+    border-bottom-width: 34px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transform: rotate(-6deg);
+    width: 150px;
+  }
+
+  .polaroid .foto-placeholder {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .boneco-avatar {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Adesivo "são-paulino" — o detalhe que só existe nesta página.
+     Fica preso no canto do cartão de visita, como um adesivo real. */
+  .adesivo-time {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    background: repeating-linear-gradient(
+      135deg,
+      var(--destaque) 0 10px,
+      var(--bg) 10px 20px,
+      var(--text) 20px 30px
+    );
+    color: var(--bg);
+    font-family: var(--fonte-texto);
+    font-weight: 800;
+    font-size: 0.7rem;
+    padding: 8px 12px;
+    border-radius: 50%;
+    border: 2px solid var(--text);
+    transform: rotate(12deg);
+    box-shadow: 2px 2px 0 var(--text);
+    text-shadow: 0 0 3px rgba(0,0,0,0.6);
+  }
+
+  .bloco-texto-hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .frase-resumo {
+    font-family: var(--fonte-texto);
+    font-weight: 700;
+    color: var(--primaria);
+    font-size: 1.15rem;
+    margin-bottom: 18px;
+  }
+
+  .tres-coisas {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 24px;
+  }
+
+  @media (max-width: 640px) { .tres-coisas { justify-content: center; } }
+
+  .tres-coisas li {
+    border: 2px solid var(--text);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  /* Botões — pílula arredondada, visual clean */
+  .botao {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 12px 26px;
+    font-family: var(--fonte-texto);
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--text);
+    transition: transform var(--duracao) ease, background var(--duracao) ease, color var(--duracao) ease;
+  }
+
+  .botao:hover { transform: translateY(-3px); }
+
+  .botao.cheio {
+    background: var(--primaria);
+    border-color: var(--primaria);
+    color: var(--bg);
+  }
+
+  .botao.cheio:hover { background: var(--text); border-color: var(--text); }
+
+  .botao.vazado {
+    background: transparent;
+    color: var(--text);
+  }
+
+  .botao.vazado:hover { background: var(--text); color: var(--bg); }
+
+  .linha-botoes { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+  @media (max-width: 640px) { .linha-botoes { justify-content: center; } }
+
+  /* ==========================================================
+     DIVISÓRIA DIAGONAL ENTRE SEÇÕES
+     Cada seção "corta" a seguinte com um triângulo na cor de fundo
+     dela mesma, criando o efeito de corte diagonal sem precisar de
+     nenhuma imagem.
+     ========================================================== */
+  .secao {
+    position: relative;
+    padding: 120px 0 140px;
+  }
+
+  .secao::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -1px;
+    height: 90px;
+    background: inherit;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    z-index: 0;
+  }
+
+  #sobre { background: var(--secundaria); }
+  #entregas { background: var(--bg); }
+  #manifesto { background: var(--secundaria); }
+
+  /* ==========================================================
+     ANIMAÇÃO AO ROLAR: elementos sobem suavemente até a posição
+     final quando entram na tela. Controlado pelo JS com
+     IntersectionObserver lá embaixo.
+     ========================================================== */
+  .revela {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity var(--duracao) ease, transform var(--duracao) ease;
+  }
+
+  .revela.mostrar {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ==========================================================
+     SEÇÃO "SOBRE MIM"
+     ========================================================== */
+  #sobre .wrap { max-width: 720px; }
+
+  .rotulo-secao {
+    font-family: var(--fonte-texto);
+    font-weight: 800;
+    color: var(--destaque);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+
+  #sobre h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+
+  .ficha-rapida {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 22px 0 30px;
+    font-size: 0.92rem;
+  }
+
+  .ficha-rapida strong { color: var(--primaria); }
+
+  #sobre p { font-size: 1.05rem; }
+
+  /* ==========================================================
+     SEÇÃO "MINHAS ENTREGAS" — grade em mosaico + cards de vidro fosco
+     ========================================================== */
+  .grade-entregas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(230px, auto);
+    gap: 22px;
+    margin-top: 40px;
+    align-items: stretch;
+  }
+
+  /* Tamanhos variados pra criar o efeito "painel" do mosaico, mas sem
+     deixar buracos vazios: o card 1 é o grande (2 colunas x 2 linhas)
+     e os outros quatro são médios (2 colunas x 1 linha), preenchendo
+     o restante da grade certinho. */
+  .card-entrega:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+  .card-entrega:nth-child(2) { grid-column: span 2; grid-row: span 1; }
+  .card-entrega:nth-child(3) { grid-column: span 2; grid-row: span 1; }
+  .card-entrega:nth-child(4) { grid-column: span 4; grid-row: span 1; }
+
+  @media (max-width: 860px) {
+    .grade-entregas { grid-template-columns: 1fr; grid-auto-rows: auto; }
+    .card-entrega, .card-entrega:nth-child(1), .card-entrega:nth-child(4) {
+      grid-column: span 1; grid-row: span 1;
+    }
+  }
+
+  .card-entrega {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(17,17,17,0.15);
+    /* vidro fosco: fundo semitransparente + desfoque do que está atrás */
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* "Capa" colorida do projeto — o elemento que recebe o zoom no hover */
+  .card-entrega .capa-projeto {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, var(--primaria), var(--destaque));
+    opacity: 0.15;
+    transition: transform var(--duracao) ease, opacity var(--duracao) ease;
+  }
+
+  .card-entrega:hover .capa-projeto {
+    transform: scale(1.08);
+    opacity: 0.28;
+  }
+
+  .card-entrega.em-breve {
+    opacity: 0.55;
+    filter: grayscale(60%);
+  }
+
+  .card-entrega .numero {
+    font-family: var(--fonte-titulo);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primaria);
+  }
+
+  .card-entrega h3 { font-size: 1.15rem; margin-top: 4px; }
+
+  .card-entrega .data { font-size: 0.78rem; opacity: 0.7; margin-bottom: 8px; }
+
+  .card-entrega .aprendi { font-size: 0.92rem; margin-bottom: 12px; }
+
+  .rodape-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .selo {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--text);
+    white-space: nowrap;
+  }
+
+  .selo.concluida { background: var(--primaria); color: var(--bg); border-color: var(--primaria); }
+  .selo.em-breve-selo { background: transparent; color: var(--text); }
+
+  .card-entrega a.link-github {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .card-entrega.em-breve a.link-github { pointer-events: none; color: var(--text); opacity: 0.5; }
+
+  /* ==========================================================
+     SEÇÃO "MANIFESTO" — coluna estreita estilo artigo
+     ========================================================== */
+  #manifesto .wrap { max-width: 640px; }
+
+  #manifesto .texto-manifesto {
+    font-family: var(--fonte-texto);
+    font-size: 1.08rem;
+  }
+
+  /* Primeira letra gigante, estilo capitular de artigo impresso */
+  #manifesto .texto-manifesto::first-letter {
+    font-family: var(--fonte-titulo);
+    font-size: 4.6rem;
+    font-weight: 700;
+    float: left;
+    line-height: 0.8;
+    padding-right: 10px;
+    color: var(--destaque);
+  }
+
+  /* ==========================================================
+     RODAPÉ
+     ========================================================== */
+  footer {
+    background: var(--text);
+    color: var(--bg);
+    padding: 60px 0 40px;
+    text-align: center;
+  }
+
+  footer h2 { color: var(--bg); font-size: 1.6rem; }
+
+  footer .linha-botoes { justify-content: center; margin-top: 20px; }
+
+  footer .botao.vazado { border-color: var(--bg); color: var(--bg); }
+  footer .botao.vazado:hover { background: var(--bg); color: var(--text); }
+
+  footer p.creditos {
+    margin-top: 40px;
+    font-size: 0.78rem;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Barra de progresso de leitura -->
+  <div id="barra-progresso"></div>
+
+  <!-- Menu lateral de bolinhas, uma por seção -->
+  <nav id="nav-bolinhas" aria-label="Navegação da página">
+    <a href="#topo" data-secao="topo"><span>Início</span></a>
+    <a href="#sobre" data-secao="sobre"><span>Sobre mim</span></a>
+    <a href="#entregas" data-secao="entregas"><span>Entregas</span></a>
+    <a href="#manifesto" data-secao="manifesto"><span>Manifesto</span></a>
+    <a href="#contato" data-secao="contato"><span>Contato</span></a>
+  </nav>
+
+  <header id="topo">
+    <div class="wrap">
+      <div class="cartao-visita">
+
+        <!-- Adesivo do time, o "detalhe que só existe nesta página" -->
+        <div class="adesivo-time" title="Torcedor do São Paulo">SPFC</div>
+
+        <div class="area-foto">
+          <div class="disco-vinil" aria-hidden="true"></div>
+          <div class="polaroid">
+            <div class="foto-placeholder">
+              <!-- Ilustração do boneco: cabelo cacheado preto + óculos hexagonal.
+                   Feita 100% em SVG (sem imagem externa), usando as cores
+                   do :root pra ficar coerente com o resto da página. -->
+              <svg class="boneco-avatar" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração de um boneco de pele parda, cabelo cacheado preto e óculos redondo">
+                <!-- orelhas -->
+                <circle cx="38" cy="128" r="15" fill="#B9814F" stroke="var(--text)" stroke-width="4"/>
+                <circle cx="162" cy="128" r="15" fill="#B9814F" stroke="var(--text)" stroke-width="4"/>
+                <!-- rosto (pele parda) -->
+                <circle cx="100" cy="126" r="64" fill="#B9814F" stroke="var(--text)" stroke-width="4"/>
+                <!-- cabelo cacheado: cachos feitos de círculos pretos agrupados no topo -->
+                <g fill="#111111" stroke="#111111" stroke-width="1">
+                  <circle cx="52" cy="88" r="19"/>
+                  <circle cx="72" cy="66" r="22"/>
+                  <circle cx="100" cy="56" r="25"/>
+                  <circle cx="128" cy="66" r="22"/>
+                  <circle cx="148" cy="88" r="19"/>
+                  <circle cx="40" cy="112" r="15"/>
+                  <circle cx="160" cy="112" r="15"/>
+                  <circle cx="60" cy="100" r="16"/>
+                  <circle cx="140" cy="100" r="16"/>
+                </g>
+                <!-- óculos redondos -->
+                <g stroke="var(--text)" stroke-width="5" fill="rgba(29,63,187,0.22)">
+                  <circle cx="78" cy="120" r="19"/>
+                  <circle cx="140" cy="120" r="19"/>
+                </g>
+                <line x1="97" y1="120" x2="121" y2="120" stroke="var(--text)" stroke-width="5"/>
+                <!-- sobrancelhas -->
+                <path d="M66 98 Q80 92 94 98" stroke="var(--text)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M126 98 Q140 92 154 98" stroke="var(--text)" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <!-- sorriso -->
+                <path d="M84 158 Q100 172 116 158" stroke="var(--text)" stroke-width="4" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloco-texto-hero">
+          <p class="frase-resumo">Disciplinado.</p>
+          <h1>Davi Casteliano</h1>
+          <p>15 anos · Varginha · Técnico em Informática pra Internet</p>
+          <ul class="tres-coisas">
+            <li>Disciplinado</li>
+            <li>Confiante</li>
+            <li>Persistente</li>
+          </ul>
+          <div class="linha-botoes">
+            <a class="botao cheio" href="#entregas">Ver minhas entregas</a>
+            <a class="botao vazado" href="#contato">Falar comigo</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ================= SOBRE MIM ================= -->
+    <section id="sobre" class="secao">
+      <div class="wrap revela">
+        <p class="rotulo-secao">Quem escreve isso aqui</p>
+        <h2>Sobre mim</h2>
+
+        <div class="ficha-rapida">
+          <span><strong>Curso:</strong> Informática pra Internet</span>
+          <span><strong>Quero ser:</strong> Programador</span>
+          <span><strong>Hobby escondido:</strong> gosto de música</span>
+        </div>
+
+        <p>Tenho 15 anos, moro em Varginha e faço o técnico de Informática para Internet. As pessoas costumam dizer que sou atencioso: reparo em coisa que os outros deixam passar, tipo um prazo que ninguém lembrou ou um detalhe faltando. E sou disciplinado — quando começo algo, eu termino, mesmo quando dá vontade de largar no meio.</p>
+        <p>Não sei ainda o que quero fazer da vida, e não me incomoda. Prefiro ir testando coisas diferentes do que decidir agora só pra ter uma resposta pronta. Uma coisa eu sei: seja lá o que escolher, vou encarar com confiança.</p>
+      </div>
+    </section>
+
+    <!-- ================= MINHAS ENTREGAS ================= -->
+    <section id="entregas" class="secao">
+      <div class="wrap revela">
+        <p class="rotulo-secao">O que já saiu do papel</p>
+        <h2>Minhas entregas</h2>
+
+        <div class="grade-entregas">
+
+          <article class="card-entrega">
+            <div class="capa-projeto"></div>
+            <div>
+              <p class="numero">01</p>
+              <h3>Capa do Meu Álbum</h3>
+              <p class="aprendi">Aprendi a mostrar quem eu sou só com uma imagem.</p>
+            </div>
+            <div class="rodape-card">
+              <a class="link-github" href="./02-capa-do-album/" target="_blank" rel="noopener">Ver a pasta</a>
+              <span class="selo concluida">Concluída</span>
+            </div>
+          </article>
+
+          <article class="card-entrega">
+            <div class="capa-projeto"></div>
+            <div>
+              <p class="numero">02</p>
+              <h3>Dashboard Quem Sou Eu</h3>
+              <p class="aprendi">Aprendi a juntar um monte de informação minha solta num painel só.</p>
+            </div>
+            <div class="rodape-card">
+              <a class="link-github" href="./03-dashboard/" target="_blank" rel="noopener">Ver a pasta</a>
+              <span class="selo concluida">Concluída</span>
+            </div>
+          </article>
+
+          <article class="card-entrega">
+            <div class="capa-projeto"></div>
+            <div>
+              <p class="numero">03</p>
+              <h3>Árvore das Profissões 2.0</h3>
+              <p class="aprendi">Aprendi que profissões diferentes têm mais coisa em comum do que eu achava.</p>
+            </div>
+            <div class="rodape-card">
+              <a class="link-github" href="./04-arvore-profissoes/" target="_blank" rel="noopener">Ver a pasta</a>
+              <span class="selo concluida">Concluída</span>
+            </div>
+          </article>
+
+          <article class="card-entrega">
+            <div class="capa-projeto"></div>
+            <div>
+              <p class="numero">04</p>
+              <h3>Âncoras de Carreira</h3>
+              <p class="aprendi">Aprendi o que eu não abro mão quando tenho que escolher algo.</p>
+            </div>
+            <div class="rodape-card">
+              <a class="link-github" href="./05-ancoras-manifesto/" target="_blank" rel="noopener">Ver a pasta</a>
+              <span class="selo concluida">Concluída</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MANIFESTO ================= -->
+    <section id="manifesto" class="secao">
+      <div class="wrap revela">
+        <p class="rotulo-secao">Pra fechar com estilo</p>
+        <h2>Manifesto</h2>
+        <p class="texto-manifesto">Aprendi a escrever, de um jeito direto, o que eu penso sobre mim.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= RODAPÉ / CONTATO ================= -->
+  <footer id="contato">
+    <div class="wrap revela">
+      <h2>Bora trocar uma ideia?</h2>
+      <div class="linha-botoes">
+        <a class="botao vazado" href="mailto:davibrpro457@gmail.com">davibrpro457@gmail.com</a>
+        <a class="botao vazado" href="https://github.com/dcasteliano" target="_blank" rel="noopener">github.com/dcasteliano</a>
+      </div>
+      <p class="creditos">Feito por Davi Casteliano.</p>
+    </div>
+  </footer>
+
+
+  <script>
+    // ==========================================================
+    // BARRA DE PROGRESSO DE LEITURA
+    // Calcula quanto da altura total da página já foi rolado e
+    // usa isso pra definir a largura da barra fixa no topo.
+    // ==========================================================
+    const barra = document.getElementById('barra-progresso');
+    function atualizarBarra() {
+      const alturaTotal = document.documentElement.scrollHeight - window.innerHeight;
+      const rolado = window.scrollY;
+      const porcentagem = alturaTotal > 0 ? (rolado / alturaTotal) * 100 : 0;
+      barra.style.width = porcentagem + '%';
+    }
+    window.addEventListener('scroll', atualizarBarra);
+    window.addEventListener('resize', atualizarBarra);
+    atualizarBarra();
+
+    // ==========================================================
+    // ANIMAÇÃO "SURGIR DE BAIXO PRA CIMA" AO ROLAR
+    // Observa cada bloco marcado com a classe .revela e, quando ele
+    // entra na tela, adiciona .mostrar (que dispara a transição do CSS).
+    // ==========================================================
+    const prefereReduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const blocosParaRevelar = document.querySelectorAll('.revela');
+
+    if (prefereReduzirMovimento) {
+      // Se a pessoa pediu menos movimento, já mostra tudo direto, sem animação.
+      blocosParaRevelar.forEach(bloco => bloco.classList.add('mostrar'));
+    } else {
+      const observadorRevelacao = new IntersectionObserver((entradas) => {
+        entradas.forEach(entrada => {
+          if (entrada.isIntersecting) {
+            entrada.target.classList.add('mostrar');
+            observadorRevelacao.unobserve(entrada.target);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      blocosParaRevelar.forEach(bloco => observadorRevelacao.observe(bloco));
+    }
+
+    // ==========================================================
+    // MENU LATERAL DE BOLINHAS
+    // Marca a bolinha da seção que está visível no momento com a
+    // classe .ativo, usando outro IntersectionObserver.
+    // ==========================================================
+    const secoes = document.querySelectorAll('#topo, #sobre, #entregas, #manifesto, #contato');
+    const linksNav = document.querySelectorAll('#nav-bolinhas a');
+
+    const observadorNav = new IntersectionObserver((entradas) => {
+      entradas.forEach(entrada => {
+        if (entrada.isIntersecting) {
+          const idSecao = entrada.target.getAttribute('id');
+          linksNav.forEach(link => {
+            link.classList.toggle('ativo', link.dataset.secao === idSecao);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    secoes.forEach(secao => observadorNav.observe(secao));
+  </script>
+
+</body>
+</html>
